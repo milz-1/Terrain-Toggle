@@ -31,6 +31,7 @@ import lombok.extern.slf4j.Slf4j;
 import net.runelite.api.*;
 import net.runelite.api.ChatMessageType;
 import net.runelite.api.coords.WorldPoint;
+import net.runelite.api.events.BeforeRender;
 import net.runelite.api.events.GameTick;
 import net.runelite.api.events.MenuEntryAdded;
 import net.runelite.api.events.MenuOptionClicked;
@@ -40,9 +41,11 @@ import net.runelite.client.callback.ClientThread;
 import net.runelite.client.callback.RenderCallback;
 import net.runelite.client.callback.RenderCallbackManager;
 import net.runelite.client.config.ConfigManager;
+import net.runelite.client.events.ConfigChanged;
 import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.input.KeyListener;
 import net.runelite.client.input.KeyManager;
+import net.runelite.client.plugins.lowmemory.LowMemoryConfig;
 import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDescriptor;
 import net.runelite.client.ui.overlay.OverlayManager;
@@ -101,6 +104,11 @@ public class TerrainTogglePlugin extends Plugin implements KeyListener {
         log.info("TerrainToggle started");
 
         terrainVisible = config.enableTerrain();
+        configManager.setConfiguration(
+                LowMemoryConfig.GROUP,
+                "hideLowerPlanes",
+                !terrainVisible && config.enableLowerPlanes()
+        );
         keyManager.registerKeyListener(this);
 
         // Register overlay
@@ -256,8 +264,16 @@ public class TerrainTogglePlugin extends Plugin implements KeyListener {
         }
 
         // Only trigger a reload if terrain visibility has actually changed
-        if (terrainVisible != newTerrainVisible) {
+        if (terrainVisible != newTerrainVisible)
+        {
             terrainVisible = newTerrainVisible;
+
+            configManager.setConfiguration(
+                    LowMemoryConfig.GROUP,
+                    "hideLowerPlanes",
+                    !terrainVisible && config.enableLowerPlanes()
+            );
+
             client.setGameState(GameState.LOADING);  // Trigger a game state change to reflect the terrain change
 
             // **Text notification**
@@ -289,8 +305,27 @@ public class TerrainTogglePlugin extends Plugin implements KeyListener {
         }
     }
 
+    @Subscribe
+    public void onConfigChanged(ConfigChanged event)
+    {
+        if (!event.getGroup().equals(TerrainToggleConfig.GROUP))
+        {
+            return;
+        }
 
+        // Keep the Low Memory config in sync
+        configManager.setConfiguration(
+                LowMemoryConfig.GROUP,
+                "hideLowerPlanes",
+                !terrainVisible && config.enableLowerPlanes()
+        );
 
+        // Reload the scene if the lower planes option changed
+        if ("enableLowerPlanes".equals(event.getKey()))
+        {
+            client.setGameState(GameState.LOADING);
+        }
+    }
 
     // ===== Shift + Right-Click Add/Remove Region =====
     private int clickedRegionId = -1;

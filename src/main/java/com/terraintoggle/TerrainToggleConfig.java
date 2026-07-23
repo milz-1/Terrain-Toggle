@@ -48,10 +48,18 @@ public interface TerrainToggleConfig extends Config
     default boolean enableTerrain() { return true; }
 
     @ConfigItem(
+            keyName = "enableLowerPlanes",
+            name = "Also Hide Lower Planes",
+            description = "When enabled, lower planes will also be hidden while hiding terrain (Low Detail plugin must be enabled)",
+            position = 2
+    )
+    default boolean enableLowerPlanes() { return true; }
+
+    @ConfigItem(
             keyName = "enableHotkey",
             name = "Enable Hotkey",
             description = "Allow the hotkey to toggle terrain on/off. (Controls Display Terrain Toggle)",
-            position = 2
+            position = 3
     )
     default boolean enableHotkey() { return false; }
 
@@ -59,7 +67,7 @@ public interface TerrainToggleConfig extends Config
             keyName = "toggleTerrainHotkey",
             name = "Terrain Toggle Hotkey",
             description = "Hotkey used to toggle terrain visibility on/off if hotkey is enabled.",
-            position = 3
+            position = 4
     )
     default Keybind toggleTerrainHotkey() { return Keybind.NOT_SET; }
 
@@ -67,7 +75,7 @@ public interface TerrainToggleConfig extends Config
             keyName = "enableRegionToggle",
             name = "Enable Region Auto-Toggle",
             description = "Automatically apply terrain rules based on selected regions.",
-            position = 4
+            position = 5
     )
     default boolean enableRegionToggle() { return false; }
 
@@ -75,7 +83,7 @@ public interface TerrainToggleConfig extends Config
             keyName = "enableRightClickRegion",
             name = "Enable Region Right-Click Menu",
             description = "Allows Shift-Right-Click to add/remove regions.",
-            position = 5
+            position = 6
     )
     default boolean enableRightClickRegion() { return false; }
 
@@ -83,7 +91,7 @@ public interface TerrainToggleConfig extends Config
             keyName = "notificationMode",
             name = "Notification Mode",
             description = "Choose how terrain toggle status is shown",
-            position = 6
+            position = 7
     )
     default NotificationMode notificationMode() { return NotificationMode.None; }
 
